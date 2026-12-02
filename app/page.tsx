@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useForm, ValidationError } from "@formspree/react";
@@ -9,11 +10,8 @@ import {
 } from "react";
 
 import { motion, AnimatePresence } from "framer-motion";
-
-// 
-// import PortfolioAssistant from "./components/PortfolioAssistant";
-import ArchitectureExplorer from "./components/ArchitectureExplorer";
-
+// import ArchitectureExplorer from "./components/ArchitectureExplorer";
+// import ParticleBackground from "./components/ParticleBackground";
 
 import {
   ArrowDown,
@@ -34,6 +32,13 @@ import {
   CheckCircle2,
   Layers,
   Download,
+  Sun,
+  Moon,
+  Award,
+  GraduationCap,
+  BriefcaseBusiness,
+  // Github,
+  // Linkedin,
 } from "lucide-react";
 
 /* =========================================
@@ -80,6 +85,7 @@ const nav = [
   "Skills",
   "Projects",
   "Experience",
+  "Certifications",
   "Contact",
 ];
 
@@ -265,6 +271,21 @@ const skillGroups = [
 ];
 
 /* =========================================
+   CERTIFICATIONS
+========================================= */
+
+const certifications = [
+  {
+    title: "Certified Data Scientist",
+    organization: "NED University / PITP",
+    description:
+      "Professional training in data science, Python, data analysis and machine learning fundamentals.",
+    period: "Professional Training",
+    icon: BrainCircuit,
+  },
+];
+
+/* =========================================
    SOCIAL ICONS
 ========================================= */
 
@@ -272,7 +293,7 @@ function LinkedInIcon() {
   return (
     <svg
       viewBox="0 0 24 24"
-      className="w-5 h-5"
+      className="h-5 w-5"
       fill="currentColor"
       aria-hidden="true"
     >
@@ -296,7 +317,7 @@ function GitHubIcon({ size = 20 }: { size?: number }) {
 }
 
 /* =========================================
-   TERMINAL COMMANDS
+   TERMINAL
 ========================================= */
 
 type TerminalLine = {
@@ -315,6 +336,7 @@ const terminalCommands: Record<string, string[]> = {
     "contact    - Get contact information",
     "github     - Open GitHub profile",
     "linkedin   - Open LinkedIn profile",
+    "architecture - Explore project architecture",
     "clear      - Clear terminal",
   ],
   about: [
@@ -333,6 +355,10 @@ const terminalCommands: Record<string, string[]> = {
     "React.js and JavaScript",
     "SQL, Pandas and Power BI",
     "Flutter and Firebase",
+  ],
+  architecture: [
+    "Open a project case study to explore its architecture.",
+    "Select KaamWala AI, SmartBin, Sentiment Analysis or Phishing Detection.",
   ],
   projects: [
     "01 - KaamWala AI",
@@ -364,10 +390,13 @@ const terminalCommands: Record<string, string[]> = {
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [activeSection, setActiveSection] = useState("home");
   const [scrollProgress, setScrollProgress] = useState(0);
-
   const [activeFilter, setActiveFilter] = useState("All");
+
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [themeLoaded, setThemeLoaded] = useState(false);
 
   const [selectedProject, setSelectedProject] =
     useState<(typeof projects)[number] | null>(null);
@@ -386,8 +415,43 @@ export default function Home() {
     message: "",
   });
 
-  // Formspree integration
   const [formState, handleFormSubmit] = useForm("moedoywe");
+
+  /* =========================================
+     CUSTOM PRELOADER
+  ========================================= */
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsLoading(false), 1050);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  /* =========================================
+     THEME PREFERENCE
+  ========================================= */
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem("portfolio-theme");
+
+    if (savedTheme === "light" || savedTheme === "dark") {
+      setTheme(savedTheme);
+    }
+
+    setThemeLoaded(true);
+  }, []);
+
+  useEffect(() => {
+    if (!themeLoaded) return;
+
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("portfolio-theme", theme);
+  }, [theme, themeLoaded]);
+
+  const toggleTheme = () => {
+    setTheme((previous) =>
+      previous === "dark" ? "light" : "dark"
+    );
+  };
 
   /* =========================================
      ACTIVE NAVBAR + SCROLL PROGRESS
@@ -459,7 +523,7 @@ export default function Home() {
   }, [terminalHistory]);
 
   /* =========================================
-     CASE STUDY MODAL: ESCAPE KEY SUPPORT
+     CASE STUDY MODAL
   ========================================= */
 
   useEffect(() => {
@@ -573,10 +637,304 @@ export default function Home() {
     }));
   };
 
+  const closeMobileMenu = () => setMenuOpen(false);
+
   return (
-    <main className="portfolio-main min-h-screen overflow-hidden bg-[#070b12] text-slate-100 selection:bg-cyan-300/25 selection:text-white">
+    <main
+      data-theme={theme}
+      className={`portfolio-main min-h-screen overflow-hidden selection:bg-cyan-300/25 ${
+        theme === "dark"
+          ? "bg-[#070b12] text-slate-100 selection:text-white"
+          : "bg-slate-50 text-slate-900 selection:text-slate-900"
+      }`}
+    >
+      {/* THEME STYLES */}
+
+      <style jsx global>{`
+        .portfolio-main {
+          --page-bg: #070b12;
+          --surface: rgba(15, 23, 42, 0.72);
+          --surface-solid: #101827;
+          --surface-soft: rgba(30, 41, 59, 0.55);
+          --text-primary: #f1f5f9;
+          --text-secondary: #a6b3c5;
+          --text-muted: #8492a6;
+          --border-color: rgba(148, 163, 184, 0.16);
+          --accent: #67e8f9;
+          --accent-strong: #22d3ee;
+          --input-bg: rgba(15, 23, 42, 0.8);
+          color: var(--text-primary);
+          background: var(--page-bg);
+          transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        .portfolio-main[data-theme="light"] {
+          --page-bg: #f7f9fc;
+          --surface: rgba(255, 255, 255, 0.88);
+          --surface-solid: #ffffff;
+          --surface-soft: #eef3f9;
+          --text-primary: #172033;
+          --text-secondary: #526176;
+          --text-muted: #6b7a90;
+          --border-color: rgba(51, 65, 85, 0.14);
+          --accent: #0891b2;
+          --accent-strong: #0e7490;
+          --input-bg: #ffffff;
+        }
+
+        .portfolio-main[data-theme="light"] .site-header {
+          background: rgba(255, 255, 255, 0.86);
+          border-color: var(--border-color);
+        }
+
+        .portfolio-main[data-theme="light"] .brand-mark,
+        .portfolio-main[data-theme="light"] .nav-link,
+        .portfolio-main[data-theme="light"] .mobile-menu,
+        .portfolio-main[data-theme="light"] .mobile-nav a {
+          color: var(--text-primary);
+        }
+
+        .portfolio-main[data-theme="light"] .nav-link.active,
+        .portfolio-main[data-theme="light"] .mobile-nav a.active {
+          color: var(--accent-strong);
+        }
+
+        .portfolio-main[data-theme="light"] .hero-title,
+        .portfolio-main[data-theme="light"] .section-title,
+        .portfolio-main[data-theme="light"] .project-main h3,
+        .portfolio-main[data-theme="light"] .timeline-content h3 {
+          color: #172033;
+        }
+
+        .portfolio-main[data-theme="light"] .hero-copy,
+        .portfolio-main[data-theme="light"] .section-intro,
+        .portfolio-main[data-theme="light"] .about-main p,
+        .portfolio-main[data-theme="light"] .project-main p,
+        .portfolio-main[data-theme="light"] .timeline-content p {
+          color: #526176;
+        }
+
+        .portfolio-main[data-theme="light"] .portrait-card,
+        .portfolio-main[data-theme="light"] .about-glass-card,
+        .portfolio-main[data-theme="light"] .skill-card,
+        .portfolio-main[data-theme="light"] .terminal-window,
+        .portfolio-main[data-theme="light"] .project-row,
+        .portfolio-main[data-theme="light"] .case-modal,
+        .portfolio-main[data-theme="light"] .contact-panel,
+        .portfolio-main[data-theme="light"] .certification-card {
+          background: var(--surface-solid);
+          border-color: var(--border-color);
+          color: var(--text-primary);
+          box-shadow: 0 15px 45px rgba(15, 23, 42, 0.06);
+        }
+
+        .portfolio-main[data-theme="light"] .portrait-caption,
+        .portfolio-main[data-theme="light"] .about-card-number,
+        .portfolio-main[data-theme="light"] .project-number,
+        .portfolio-main[data-theme="light"] .timeline-date,
+        .portfolio-main[data-theme="light"] .social-caption {
+          color: var(--text-muted);
+        }
+
+        .portfolio-main[data-theme="light"] .portrait-caption strong,
+        .portfolio-main[data-theme="light"] .about-glass-card h3,
+        .portfolio-main[data-theme="light"] .skill-card h3,
+        .portfolio-main[data-theme="light"] .certification-card h3 {
+          color: var(--text-primary);
+        }
+
+        .portfolio-main[data-theme="light"] .skill-tags span,
+        .portfolio-main[data-theme="light"] .project-stack span,
+        .portfolio-main[data-theme="light"] .timeline-tags span {
+          background: #edf3f8;
+          color: #40516a;
+          border-color: #e1e8f0;
+        }
+
+        .portfolio-main[data-theme="light"] .secondary-button,
+        .portfolio-main[data-theme="light"] .skill-filter,
+        .portfolio-main[data-theme="light"] .terminal-shortcuts button {
+          color: #334155;
+          background: #ffffff;
+          border-color: #dbe4ee;
+        }
+
+        .portfolio-main[data-theme="light"] .skill-filter.selected {
+          background: #e0f7fc;
+          color: #08758b;
+          border-color: #9ee7f4;
+        }
+
+        .portfolio-main[data-theme="light"] .terminal-body {
+          color: #dbeafe;
+        }
+
+        .portfolio-main[data-theme="light"] .contact-section,
+        .portfolio-main[data-theme="light"] .site-footer {
+          background: #f0f4f9;
+          color: var(--text-primary);
+        }
+
+        .portfolio-main[data-theme="light"] .contact-panel p,
+        .portfolio-main[data-theme="light"] .contact-location,
+        .portfolio-main[data-theme="light"] .contact-social {
+          color: var(--text-secondary);
+        }
+
+        .portfolio-main[data-theme="light"] .contact-form input,
+        .portfolio-main[data-theme="light"] .contact-form textarea {
+          background: #f8fafc;
+          color: #172033;
+          border-color: #dbe4ee;
+        }
+
+        .portfolio-main[data-theme="light"] .contact-form input::placeholder,
+        .portfolio-main[data-theme="light"] .contact-form textarea::placeholder {
+          color: #94a3b8;
+        }
+
+        .portfolio-main[data-theme="light"] .mobile-nav {
+          background: #ffffff;
+          border-color: var(--border-color);
+        }
+
+        .portfolio-main[data-theme="light"] .case-modal-backdrop {
+          background: rgba(15, 23, 42, 0.55);
+        }
+
+        .portfolio-main[data-theme="light"] .case-study-block p,
+        .portfolio-main[data-theme="light"] .case-study-block li,
+        .portfolio-main[data-theme="light"] .case-description {
+          color: var(--text-secondary);
+        }
+
+        .theme-toggle {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          min-width: 42px;
+          height: 42px;
+          padding: 0 12px;
+          border: 1px solid var(--border-color);
+          border-radius: 999px;
+          background: var(--surface);
+          color: var(--text-primary);
+          cursor: pointer;
+          transition: all 0.2s ease;
+        }
+
+        .theme-toggle:hover {
+          border-color: var(--accent);
+          color: var(--accent);
+          transform: translateY(-1px);
+        }
+
+        .theme-toggle-label {
+          font-size: 12px;
+          font-weight: 600;
+        }
+
+        .certifications-grid {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 18px;
+          margin-top: 42px;
+        }
+
+        .certification-card {
+          display: flex;
+          align-items: flex-start;
+          gap: 18px;
+          padding: 26px;
+          border: 1px solid var(--border-color);
+          border-radius: 18px;
+          background: var(--surface);
+          transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+
+        .certification-card:hover {
+          transform: translateY(-4px);
+          border-color: var(--accent);
+        }
+
+        .certification-icon {
+          display: grid;
+          width: 48px;
+          height: 48px;
+          flex-shrink: 0;
+          place-items: center;
+          border: 1px solid rgba(34, 211, 238, 0.2);
+          border-radius: 14px;
+          background: rgba(34, 211, 238, 0.09);
+          color: var(--accent);
+        }
+
+        .certification-card h3 {
+          margin: 0 0 8px;
+          font-size: 17px;
+          font-weight: 700;
+          color: var(--text-primary);
+        }
+
+        .certification-card p {
+          margin: 0 0 12px;
+          color: var(--text-secondary);
+          font-size: 14px;
+          line-height: 1.7;
+        }
+
+        .certification-meta {
+          color: var(--text-muted);
+          font-size: 12px;
+          letter-spacing: 0.04em;
+        }
+
+        @media (max-width: 700px) {
+          .theme-toggle-label {
+            display: none;
+          }
+
+          .certifications-grid {
+            grid-template-columns: 1fr;
+          }
+
+          .certification-card {
+            padding: 20px;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .portfolio-main *,
+          .portfolio-main *::before,
+          .portfolio-main *::after {
+            scroll-behavior: auto !important;
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
+      `}</style>
+
+      {/* CUSTOM PRELOADER */}
+      <AnimatePresence>
+        {isLoading && (
+          <motion.div
+            className="portfolio-preloader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.45, ease: "easeInOut" }}
+            aria-label="Loading portfolio"
+            role="status"
+          >
+            <div className="preloader-mark">HN<span>.</span></div>
+            <div className="preloader-track"><motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.85, ease: "easeInOut" }} /></div>
+            <p>INITIALIZING PORTFOLIO</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* BACKGROUND */}
+      {/* <ParticleBackground /> */}
 
       <div
         className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
@@ -589,7 +947,14 @@ export default function Home() {
 
       {/* SCROLL PROGRESS */}
 
-      <div className="scroll-progress">
+      <div
+        className="scroll-progress"
+        role="progressbar"
+        aria-label="Page scroll progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(scrollProgress)}
+      >
         <div
           className="scroll-progress-bar"
           style={{ width: `${scrollProgress}%` }}
@@ -599,8 +964,12 @@ export default function Home() {
       {/* NAVIGATION */}
 
       <header className="site-header">
-        <nav className="modern-nav">
-          <a href="#home" className="brand-mark">
+        <nav className="modern-nav" aria-label="Main navigation">
+          <a
+            href="#home"
+            className="brand-mark"
+            onClick={closeMobileMenu}
+          >
             HN<span>.</span>
           </a>
 
@@ -620,10 +989,29 @@ export default function Home() {
             ))}
           </div>
 
-          <a href="#contact" className="nav-contact">
-            Let's Talk
-            <ArrowUpRight size={16} />
-          </a>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={toggleTheme}
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
+            >
+              {theme === "dark" ? (
+                <Sun size={17} />
+              ) : (
+                <Moon size={17} />
+              )}
+              <span className="theme-toggle-label">
+                {theme === "dark" ? "Light" : "Dark"}
+              </span>
+            </button>
+
+            <a href="#contact" className="nav-contact">
+              Let's Talk
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
 
           <button
             type="button"
@@ -655,17 +1043,30 @@ export default function Home() {
                       ? "active"
                       : ""
                   }
-                  onClick={() => setMenuOpen(false)}
+                  onClick={closeMobileMenu}
                 >
                   {item}
                   <ChevronRight size={16} />
                 </a>
               ))}
 
+              <button
+                type="button"
+                className="theme-toggle mobile-theme-toggle"
+                onClick={toggleTheme}
+              >
+                {theme === "dark" ? (
+                  <Sun size={17} />
+                ) : (
+                  <Moon size={17} />
+                )}
+                {theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+              </button>
+
               <a
                 href="#contact"
                 className="mobile-contact"
-                onClick={() => setMenuOpen(false)}
+                onClick={closeMobileMenu}
               >
                 Let's Talk
                 <ArrowUpRight size={16} />
@@ -781,8 +1182,10 @@ export default function Home() {
             <div className="portrait-image-frame">
               <img
                 src={profileImage}
-                alt="Husban Nasir"
+                alt="Husban Nasir - AI Engineer"
                 className="portrait-image"
+                fetchPriority="high"
+                decoding="async"
               />
             </div>
 
@@ -798,11 +1201,6 @@ export default function Home() {
           <div className="floating-chip chip-ai">
             <BrainCircuit size={15} />
             Applied AI
-          </div>
-
-          <div className="floating-chip chip-api">
-            <Code2 size={15} />
-            Python · FastAPI
           </div>
         </motion.div>
       </section>
@@ -901,9 +1299,7 @@ export default function Home() {
                 <span className="about-card-number">
                   {card.number}
                 </span>
-                <div className="about-card-icon">
-                  {card.icon}
-                </div>
+                <div className="about-card-icon">{card.icon}</div>
                 <h3>{card.title}</h3>
                 <p>{card.description}</p>
               </motion.div>
@@ -917,7 +1313,7 @@ export default function Home() {
             <span>Graduation year</span>
           </div>
           <div>
-            <strong>04</strong>
+            <strong>04+</strong>
             <span>Featured projects</span>
           </div>
           <div>
@@ -1096,6 +1492,32 @@ export default function Home() {
             })}
           </AnimatePresence>
         </motion.div>
+
+        <div className="skills-ecosystem" aria-label="Animated skills ecosystem">
+          <div className="ecosystem-copy">
+            <span className="ecosystem-kicker">TECH STACK / CONNECTION MAP</span>
+            <h3>Skills that <span>work together.</span></h3>
+            <p>My toolkit connects AI concepts, application development and data workflows to build practical software.</p>
+          </div>
+          <div className="ecosystem-visual">
+            <div className="ecosystem-orbit orbit-one" />
+            <div className="ecosystem-orbit orbit-two" />
+            <motion.div className="ecosystem-core" animate={{ boxShadow: ["0 0 20px rgba(34,211,238,.12)", "0 0 42px rgba(34,211,238,.3)", "0 0 20px rgba(34,211,238,.12)"] }} transition={{ duration: 3, repeat: Infinity }}>
+              <BrainCircuit size={27} />
+              <span>AI ENGINEERING</span>
+            </motion.div>
+            {[
+              { label: "Python", className: "eco-python", delay: 0 },
+              { label: "FastAPI", className: "eco-fastapi", delay: 0.2 },
+              { label: "LLMs / RAG", className: "eco-llm", delay: 0.4 },
+              { label: "React", className: "eco-react", delay: 0.6 },
+              { label: "SQL / Data", className: "eco-data", delay: 0.8 },
+              { label: "Firebase", className: "eco-firebase", delay: 1 },
+            ].map((node) => (
+              <motion.span key={node.label} className={`ecosystem-node ${node.className}`} initial={{ opacity: 0, scale: 0.7 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }} animate={{ y: [0, -5, 0] }} transition={{ opacity: { delay: node.delay }, scale: { delay: node.delay }, y: { duration: 3 + node.delay, repeat: Infinity, ease: "easeInOut" } }}>{node.label}</motion.span>
+            ))}
+          </div>
+        </div>
       </section>
 
       {/* PROJECTS */}
@@ -1251,7 +1673,9 @@ export default function Home() {
                 </ul>
               </div>
 
-              <ArchitectureExplorer projectName={selectedProject.name} />
+              {/* <ArchitectureExplorer
+                projectName={selectedProject.name}
+              /> */}
 
               <div className="case-study-block">
                 <h3>05. Project outcome</h3>
@@ -1301,7 +1725,7 @@ export default function Home() {
         </div>
 
         <div className="timeline">
-          <div className="timeline-item">
+          <motion.div className="timeline-item" initial={{ opacity: 0, x: -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.55 }}>
             <div className="timeline-date">INTERNSHIP</div>
             <div className="timeline-marker" />
 
@@ -1328,9 +1752,9 @@ export default function Home() {
                 <span>Power BI</span>
               </div>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="timeline-item">
+          <motion.div className="timeline-item" initial={{ opacity: 0, x: -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.55 }}>
             <div className="timeline-date">2022 — 2025</div>
             <div className="timeline-marker" />
 
@@ -1346,9 +1770,9 @@ export default function Home() {
                 projects.
               </p>
             </div>
-          </div>
+          </motion.div>
 
-          <div className="timeline-item">
+          <motion.div className="timeline-item" initial={{ opacity: 0, x: -22 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.25 }} transition={{ duration: 0.55 }}>
             <div className="timeline-date">
               PROJECT LEADERSHIP
             </div>
@@ -1368,7 +1792,55 @@ export default function Home() {
                 implementation.
               </p>
             </div>
-          </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* CERTIFICATIONS */}
+
+      <section
+        id="certifications"
+        className="section-shell relative z-10"
+      >
+        <div className="section-kicker">05 / CERTIFICATIONS</div>
+
+        <div className="section-heading-grid">
+          <h2 className="section-title">
+            Learning &
+            <span> recognition.</span>
+          </h2>
+
+          <p className="section-intro">
+            Professional training and learning experiences
+            that have contributed to my foundation in data
+            science and AI.
+          </p>
+        </div>
+
+        <div className="certifications-grid">
+          {certifications.map((certification) => {
+            const Icon = certification.icon;
+
+            return (
+              <motion.article
+                key={certification.title}
+                className="certification-card"
+                whileHover={{ y: -4 }}
+              >
+                <div className="certification-icon">
+                  <Icon size={23} />
+                </div>
+
+                <div>
+                  <h3>{certification.title}</h3>
+                  <p>{certification.description}</p>
+                  <div className="certification-meta">
+                    {certification.organization} · {certification.period}
+                  </div>
+                </div>
+              </motion.article>
+            );
+          })}
         </div>
       </section>
 
@@ -1380,7 +1852,7 @@ export default function Home() {
       >
         <div className="mx-auto max-w-7xl px-6 py-24 lg:px-10 lg:py-32">
           <div className="section-kicker">
-            05 / CONTACT
+            06 / CONTACT
           </div>
 
           <div className="contact-panel">
@@ -1407,8 +1879,6 @@ export default function Home() {
                 Karachi, Pakistan
               </div>
             </div>
-
-            {/* FORMSPREE CONTACT FORM */}
 
             <form
               className="contact-form"
@@ -1577,24 +2047,88 @@ export default function Home() {
 
       {/* FOOTER */}
 
-      <footer className="site-footer relative z-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-7 sm:flex-row sm:items-center sm:justify-between lg:px-10">
-          <a href="#home" className="brand-mark">
-            HN<span>.</span>
-          </a>
+      <footer className="site-footer relative z-10" id="footer">
+        <div className="footer-glow" aria-hidden="true" />
 
-          <p>
-            Designed & built by Husban Nasir · ©{" "}
-            {new Date().getFullYear()}
-          </p>
+        <motion.div
+          className="footer-inner mx-auto max-w-7xl px-6 lg:px-10"
+          initial={{ opacity: 0, y: 36 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: 0.75, ease: "easeOut" }}
+        >
+          <div className="footer-main">
+            <div className="footer-identity">
+              <a href="#home" className="footer-name-link" aria-label="Husban Nasir — back to home">
+                <span className="footer-name" aria-label="Husban Nasir">
+                  {"Husban Nasir".split("").map((letter, index) => (
+                    <motion.span
+                      key={`${letter}-${index}`}
+                      className={letter === " " ? "footer-name-space" : "footer-name-letter"}
+                      initial={{ opacity: 0, y: 22, rotateX: -70 }}
+                      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                      whileHover={{ y: -7, rotate: index % 2 === 0 ? -5 : 5 }}
+                      viewport={{ once: true }}
+                      transition={{
+                        delay: 0.12 + index * 0.045,
+                        duration: 0.48,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                    >
+                      {letter === " " ? "\u00a0" : letter}
+                    </motion.span>
+                  ))}
+                  <motion.span
+                    className="footer-name-dot"
+                    initial={{ scale: 0, opacity: 0 }}
+                    whileInView={{ scale: 1, opacity: 1 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: 0.78, type: "spring", stiffness: 260, damping: 12 }}
+                  >
+                    .
+                  </motion.span>
+                </span>
+              </a>
 
-          <a href={`mailto:${email}`} className="footer-email">
-            {email}
-          </a>
-        </div>
+              <p className="footer-tagline">
+                Building useful intelligence into real products.
+              </p>
+              <span className="footer-role">
+                <span className="footer-status-dot" />
+                AI Engineer <span className="footer-role-divider">/</span> Software Engineering
+              </span>
+            </div>
+
+            <div className="footer-right">
+              <span className="footer-connect-label">HAVE A PROJECT IN MIND?</span>
+              <a href={`mailto:${email}`} className="footer-contact-link">
+                Let’s build something useful <ArrowUpRight size={17} />
+              </a>
+              <div className="footer-socials">
+                <a href={github} target="_blank" rel="noreferrer" aria-label="GitHub profile">
+                  <GitHubIcon size={17} /> GitHub
+                </a>
+                <a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn profile">
+                  <LinkedInIcon /> LinkedIn
+                </a>
+                <a href={`mailto:${email}`} aria-label="Send email">
+                  <Mail size={16} /> Email
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="footer-bottom">
+            <p>© {new Date().getFullYear()} Husban Nasir. All rights reserved.</p>
+            <p className="footer-built">
+              Designed & built with <span aria-label="care">♥</span> and curiosity.
+            </p>
+            <a href="#home" className="footer-back-top">
+              Back to top <ArrowDown size={14} className="footer-back-icon" />
+            </a>
+          </div>
+        </motion.div>
       </footer>
-
-      {/* <PortfolioAssistant /> */}
     </main>
   );
 }

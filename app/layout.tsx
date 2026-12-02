@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   ],
   openGraph: {
     type: "profile",
+    locale: "en_PK",
     title: "Husban Nasir | AI Engineer",
     description: "Building useful intelligence into real products. Explore AI, machine learning, IoT and software projects by Husban Nasir.",
     siteName: "Husban Nasir Portfolio",
@@ -40,6 +41,8 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 },
   },
   category: "technology",
+  formatDetection: { email: false, address: false, telephone: false },
+  referrer: "strict-origin-when-cross-origin",
 };
 
 export const viewport: Viewport = {
@@ -57,6 +60,11 @@ const personSchema = {
   image: profileImage,
   address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
   alumniOf: { "@type": "CollegeOrUniversity", name: "University of Karachi — UBIT" },
+  knowsAbout: [
+    "AI application development", "Python", "FastAPI", "Machine Learning",
+    "Natural Language Processing", "Large Language Models", "RAG fundamentals",
+    "React.js", "SQL", "Data Analytics", "IoT application development",
+  ],
   sameAs: [
     "https://github.com/Husbannasir",
     "https://www.linkedin.com/in/husban-nasir-770954246/",
